@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TunnelCalc</title>
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.2/dist/chart.umd.min.js"></script>
+</head>
+<body>
+
+  <header class="topbar">
+    <span class="topbar-logo">⛏</span>
+    <span class="topbar-title">TunnelCalc</span>
+    <span class="topbar-sub">Modelo de Estimación de Excavación de Túneles — Jala University</span>
+  </header>
+
+  <main class="layout">
+
+    <!-- ══════════════════════════════════════════════════════════
+         SECCIÓN 1 — Datos de entrada
+    ═══════════════════════════════════════════════════════════ -->
+    <section class="panel panel-input" id="sec-input">
+      <h2 class="panel-title">Parámetros de Entrada</h2>
+      <form id="calcForm" novalidate>
+
+        <fieldset>
+          <legend>Dimensiones del Túnel</legend>
+
+          <label for="r">Radio de bóveda <em>r</em> (m)</label>
+          <input type="number" id="r" name="r" min="0.1" step="0.1"
+                 placeholder="ej. 5" required />
+
+          <label for="h">Altura lateral <em>h</em> (m)</label>
+          <input type="number" id="h" name="h" min="0" step="0.1"
+                 placeholder="ej. 4.5" required />
+
+          <label for="tunnelL">Longitud del túnel <em>L</em> (m)</label>
+          <input type="number" id="tunnelL" name="tunnelL" min="1" step="1"
+                 placeholder="ej. 1000" required />
+        </fieldset>
+
+        <fieldset>
+          <legend>Tipo de Terreno</legend>
+          <label for="terrainType">Seleccionar tipo de terreno</label>
+          <select id="terrainType" name="terrainType" required>
+            <option value="" disabled selected>— Seleccione —</option>
+            <option value="soft">Tierra blanda / Suelo &nbsp;(A = 12)</option>
+            <option value="mixed">Terreno mixto &nbsp;(A = 8.5)</option>
+            <option value="softRock">Roca suave / blanda &nbsp;(A = 4)</option>
+            <option value="hardRock">Roca dura &nbsp;(A = 2.5)</option>
+          </select>
+        </fieldset>
+
+        <fieldset>
+          <legend>Cantidades en Obra</legend>
+
+          <label for="workers">Trabajadores <em>L</em></label>
+          <input type="number" id="workers" name="workers" min="1" step="1"
+                 placeholder="ej. 12" required />
+
+          <label for="machinery">Maquinaria <em>K</em></label>
+          <input type="number" id="machinery" name="machinery" min="1" step="1"
+                 placeholder="ej. 4" required />
+        </fieldset>
+
+        <fieldset>
+          <legend>Método Constructivo</legend>
+          <label for="method">Nivel de mecanización</label>
+          <select id="method" name="method" required>
+            <option value="" disabled selected>— Seleccione —</option>
+            <option value="manual">Manual / Tradicional &nbsp;(α=0.75, β=0.25)</option>
+            <option value="semi">Semimecanizada &nbsp;(α=0.50, β=0.50)</option>
+            <option value="mechanized">Mecanizada &nbsp;(α=0.25, β=0.75)</option>
+            <option value="automated">Automatizada &nbsp;(α=0.10, β=0.90)</option>
+          </select>
+        </fieldset>
+
+        <fieldset>
+          <legend>Jornada y Salario</legend>
+
+          <label for="workdayHours">Horas de trabajo por día <em>T<sub>d</sub></em></label>
+          <input type="number" id="workdayHours" name="workdayHours" min="1" max="24" step="0.5"
+                 placeholder="ej. 8" required />
+
+          <label for="dailyWage">Salario diario por trabajador <em>S<sub>d</sub></em> (USD)</label>
+          <input type="number" id="dailyWage" name="dailyWage" min="0.01" step="0.01"
+                 placeholder="ej. 45" required />
+        </fieldset>
+
+        <div id="formError" class="form-error hidden"></div>
+        <button type="submit" class="btn-calc" id="btnCalc">
+          <span id="btnText">Calcular</span>
+          <span id="btnLoader" class="hidden">Calculando…</span>
+        </button>
+      </form>
+    </section>
+
+    <!-- ══════════════════════════════════════════════════════════
+         SECCIÓN 2 — Resultados
+    ═══════════════════════════════════════════════════════════ -->
+    <section class="panel panel-output" id="sec-output">
+      <h2 class="panel-title">Resultados</h2>
+      <div class="results-grid" id="resultsGrid">
+
+        <div class="result-card" id="card-volume">
+          <div class="result-label">Volumen del Túnel</div>
+          <div class="result-value" id="res-volume">—</div>
+          <div class="result-unit">m³</div>
+        </div>
+
+        <div class="result-card" id="card-q">
+          <div class="result-label">Tasa de Producción <em>Q</em></div>
+          <div class="result-value" id="res-q">—</div>
+          <div class="result-unit">m³/hora</div>
+        </div>
+
+        <div class="result-card" id="card-days">
+          <div class="result-label">Tiempo de Excavación</div>
+          <div class="result-value" id="res-days">—</div>
+          <div class="result-unit">días</div>
+        </div>
+
+        <div class="result-card" id="card-cost">
+          <div class="result-label">Costo de Mano de Obra</div>
+          <div class="result-value" id="res-cost">—</div>
+          <div class="result-unit">USD</div>
+        </div>
+
+      </div>
+
+      <div class="params-row hidden" id="paramsRow">
+        <span>A = <strong id="res-a">—</strong></span>
+        <span>α = <strong id="res-alpha">—</strong></span>
+        <span>β = <strong id="res-beta">—</strong></span>
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════════════════════════════
+         SECCIÓN 3 — Gráfica
+    ═══════════════════════════════════════════════════════════ -->
+    <section class="panel panel-chart" id="sec-chart">
+      <h2 class="panel-title">Gráfica Cobb-Douglas — <em>Q</em> vs Trabajadores</h2>
+      <div class="chart-meta hidden" id="chartMeta"></div>
+      <div class="chart-wrapper">
+        <canvas id="cobbChart"></canvas>
+      </div>
+      <p class="chart-hint" id="chartHint">
+        Ingresa los parámetros y haz clic en <strong>Calcular</strong> para ver la gráfica.
+      </p>
+    </section>
+
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
