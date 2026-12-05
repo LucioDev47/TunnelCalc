@@ -313,8 +313,7 @@ function initThree() {
   dir.position.set(-10, 20, 15);
   scene.add(dir);
 
-  // Grid
-  scene.add(new THREE.GridHelper(600, 40, 0xd1d5db, 0xe5e7eb));
+  // La malla se agrega al calcular, no al arrancar
 
   // OrbitControls
   controls = new OrbitControls(camera, renderer.domElement);
@@ -354,7 +353,15 @@ function buildTunnelGeo(r, h, L) {
   return new THREE.ExtrudeGeometry(shape, { depth: L, bevelEnabled: false });
 }
 
+let gridAdded = false;
+
 function updateTunnel(r, h, L) {
+  // Agregar la malla solo la primera vez
+  if (!gridAdded) {
+    scene.add(new THREE.GridHelper(600, 40, 0xd1d5db, 0xe5e7eb));
+    gridAdded = true;
+  }
+
   if (tunnelMesh) {
     scene.remove(tunnelMesh);
     tunnelMesh.geometry.dispose();
@@ -387,9 +394,9 @@ function updateTunnel(r, h, L) {
 function updateAnnotations() {
   if (!tunnelMesh) return;
 
-  const r = parseFloat(document.getElementById('r').value)       || 5;
-  const h = parseFloat(document.getElementById('h').value)       || 4;
-  const L = parseFloat(document.getElementById('tunnelL').value) || 200;
+  const r = parseFloat(document.getElementById('r').value);
+  const h = parseFloat(document.getElementById('h').value);
+  const L = parseFloat(document.getElementById('tunnelL').value);
 
   const container = document.getElementById('canvasContainer');
   const W = container.clientWidth;
@@ -462,9 +469,9 @@ document.getElementById('ctrl-zoomOut').addEventListener('click', () => {
   controls.update();
 });
 document.getElementById('ctrl-reset').addEventListener('click', () => {
-  const r = parseFloat(document.getElementById('r').value)       || 5;
-  const h = parseFloat(document.getElementById('h').value)       || 4;
-  const L = parseFloat(document.getElementById('tunnelL').value) || 200;
+  const r = parseFloat(document.getElementById('r').value);
+  const h = parseFloat(document.getElementById('h').value);
+  const L = parseFloat(document.getElementById('tunnelL').value);
   updateTunnel(r, h, L);
 });
 
