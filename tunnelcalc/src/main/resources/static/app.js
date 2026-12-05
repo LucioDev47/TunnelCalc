@@ -280,7 +280,10 @@ btnReset.addEventListener('click', () => {
   }
   document.getElementById('canvasPlaceholder').classList.remove('hidden');
   document.querySelector('.p1-right').classList.remove('visible');
-  updateDimsDisplay(5, 4, 200);
+  // Limpiar la píldora de dimensiones
+  document.getElementById('dim-r').textContent = '—';
+  document.getElementById('dim-h').textContent = '—';
+  document.getElementById('dim-l').textContent = '—';
 });
 
 // ═══════════════════════════════════════════════════════════
