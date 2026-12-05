@@ -254,6 +254,7 @@ form.addEventListener('submit', async (e) => {
     updateTunnel(r, h, tunnelL);
     updateDimsDisplay(r, h, tunnelL);
     document.getElementById('canvasPlaceholder').classList.add('hidden');
+    document.querySelector('.p1-right').classList.add('visible');
 
   } catch (err) {
     showError(err.message);
@@ -278,6 +279,7 @@ btnReset.addEventListener('click', () => {
     tunnelMesh = null;
   }
   document.getElementById('canvasPlaceholder').classList.remove('hidden');
+  document.querySelector('.p1-right').classList.remove('visible');
   updateDimsDisplay(5, 4, 200);
 });
 
