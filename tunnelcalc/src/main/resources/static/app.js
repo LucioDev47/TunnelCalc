@@ -173,7 +173,7 @@ function initThree() {
   const canvas = document.getElementById('tunnelCanvas');
 
   scene = new THREE.Scene();
-  scene.background = new THREE.Color('#1a1d27');  // mismo que --bg
+  scene.background = new THREE.Color('#f8fafc');
 
   camera = new THREE.PerspectiveCamera(45, area.clientWidth / area.clientHeight, 0.1, 10000);
 
@@ -225,7 +225,7 @@ function buildTunnelGeo(r, h, L) {
 function showTunnel(r, h, L) {
   // Malla — solo la primera vez
   if (!gridAdded) {
-    const grid = new THREE.GridHelper(600, 40, 0x2e3347, 0x252938);
+    const grid = new THREE.GridHelper(600, 40, 0xd1d5db, 0xe5e7eb);
     scene.add(grid);
     gridAdded = true;
   }
