@@ -84,18 +84,17 @@ function displayResults(result) {
     el.textContent = val;
     el.classList.remove('empty');
   }
-  document.getElementById('res-a').textContent     = result.aFactor;
+  document.getElementById('res-a').textContent     = result.afactor;
   document.getElementById('res-alpha').textContent = result.alpha;
   document.getElementById('res-beta').textContent  = result.beta;
   document.getElementById('paramsRow').classList.remove('hidden');
 
   // Meta del panel 3D
   const sel = document.getElementById('terrainType');
-  const terrainLabel = sel.options[sel.selectedIndex].text.split('(')[0].trim();
   const meta = document.getElementById('chartMeta');
   meta.innerHTML =
     `K (máquinas) = <strong>${document.getElementById('machinery').value}</strong>` +
-    `&nbsp;&nbsp;A = <strong>${result.aFactor}</strong>` +
+    `&nbsp;&nbsp;A = <strong>${result.afactor}</strong>` +
     `&nbsp;&nbsp;α = <strong>${result.alpha}</strong>` +
     `&nbsp;&nbsp;β = <strong>${result.beta}</strong>`;
   meta.classList.remove('hidden');
