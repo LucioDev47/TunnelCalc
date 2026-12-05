@@ -432,9 +432,9 @@ function updateDimsDisplay(r, h, L) {
 let dimTimer = null;
 ['r', 'h', 'tunnelL'].forEach(id => {
   document.getElementById(id).addEventListener('input', () => {
-    const r = parseFloat(document.getElementById('r').value)       || 5;
-    const h = parseFloat(document.getElementById('h').value)       || 4;
-    const L = parseFloat(document.getElementById('tunnelL').value) || 200;
+    const r = parseFloat(document.getElementById('r').value);
+    const h = parseFloat(document.getElementById('h').value);
+    const L = parseFloat(document.getElementById('tunnelL').value);
     updateDimsDisplay(r, h, L);
     clearTimeout(dimTimer);
     dimTimer = setTimeout(() => {
