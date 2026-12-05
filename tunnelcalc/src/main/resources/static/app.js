@@ -251,6 +251,9 @@ form.addEventListener('submit', async (e) => {
     const result = await res.json();
     state.results = result;
     displayResults(result);
+    updateTunnel(r, h, tunnelL);
+    updateDimsDisplay(r, h, tunnelL);
+    document.getElementById('canvasPlaceholder').classList.add('hidden');
 
   } catch (err) {
     showError(err.message);
@@ -268,7 +271,13 @@ btnReset.addEventListener('click', () => {
   syncSummaryCards();
   syncTerrainCards();
   syncMethodCards();
-  updateTunnel(5, 4, 200);
+  // Eliminar el modelo del canvas
+  if (tunnelMesh) {
+    scene.remove(tunnelMesh);
+    tunnelMesh.geometry.dispose();
+    tunnelMesh = null;
+  }
+  document.getElementById('canvasPlaceholder').classList.remove('hidden');
   updateDimsDisplay(5, 4, 200);
 });
 
@@ -309,8 +318,7 @@ function initThree() {
   controls.minDistance   = 2;
   controls.maxDistance   = 2000;
 
-  // Túnel inicial
-  updateTunnel(5, 4, 200);
+  // No dibujamos túnel aquí — se dibuja al calcular
 
   // Resize
   new ResizeObserver(() => {
@@ -425,7 +433,8 @@ let dimTimer = null;
     updateDimsDisplay(r, h, L);
     clearTimeout(dimTimer);
     dimTimer = setTimeout(() => {
-      if (r > 0 && h >= 0 && L > 0) updateTunnel(r, h, L);
+      // Solo actualiza el modelo si ya fue dibujado (post-calcular)
+      if (tunnelMesh && r > 0 && h >= 0 && L > 0) updateTunnel(r, h, L);
     }, 300);
   });
 });
@@ -460,4 +469,4 @@ document.getElementById('ctrl-reset').addEventListener('click', () => {
 clearResults();
 syncSummaryCards();
 initThree();
-updateDimsDisplay(5, 4, 200);
+// updateDimsDisplay se llama al calcular, no al arrancar
