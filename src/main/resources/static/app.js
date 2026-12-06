@@ -261,14 +261,35 @@ document.getElementById('calcForm').addEventListener('submit', async (e) => {
 // ═══════════════════════════════════════════════════════════
 let scene, camera, renderer, controls;
 let tunnelMesh = null;
-let gridAdded  = false;
+let gridHelper = null;
+
+function isDarkTheme() {
+  return document.documentElement.getAttribute('data-theme') === 'dark';
+}
+
+function createGridHelper() {
+  const dark = isDarkTheme();
+  return new THREE.GridHelper(600, 40, dark ? 0x334155 : 0xd1d5db, dark ? 0x1e293b : 0xe5e7eb);
+}
+
+function syncThreeTheme() {
+  if (!scene) return;
+  scene.background = new THREE.Color(isDarkTheme() ? '#0f172a' : '#f8fafc');
+  if (gridHelper) {
+    scene.remove(gridHelper);
+    gridHelper.geometry.dispose();
+    gridHelper.material.dispose();
+    gridHelper = createGridHelper();
+    scene.add(gridHelper);
+  }
+}
 
 function initThree() {
   const area   = document.getElementById('canvasArea');
   const canvas = document.getElementById('tunnelCanvas');
 
   scene = new THREE.Scene();
-  scene.background = new THREE.Color('#f8fafc');
+  scene.background = new THREE.Color(isDarkTheme() ? '#0f172a' : '#f8fafc');
 
   camera = new THREE.PerspectiveCamera(45, area.clientWidth / area.clientHeight, 0.1, 10000);
 
@@ -303,9 +324,9 @@ function initThree() {
 }
 
 function showTunnel(r, h, L) {
-  if (!gridAdded) {
-    scene.add(new THREE.GridHelper(600, 40, 0xd1d5db, 0xe5e7eb));
-    gridAdded = true;
+  if (!gridHelper) {
+    gridHelper = createGridHelper();
+    scene.add(gridHelper);
   }
   if (tunnelMesh) {
     scene.remove(tunnelMesh);
@@ -379,8 +400,102 @@ document.getElementById('ctrl-reset').addEventListener('click',  () => {
 });
 
 // ═══════════════════════════════════════════════════════════
+//  OPCIONES (Tema claro/oscuro + Acerca del proyecto)
+// ═══════════════════════════════════════════════════════════
+const THEME_KEY = 'tunnelcalc-theme';
+const btnOptions     = document.getElementById('btnOptions');
+const optionsMenu    = document.getElementById('optionsMenu');
+const btnToggleTheme = document.getElementById('btnToggleTheme');
+const themeIcon      = document.getElementById('themeIcon');
+const themeLabel     = document.getElementById('themeLabel');
+const btnAboutProject = document.getElementById('btnAboutProject');
+const aboutModal     = document.getElementById('aboutModal');
+const btnAboutClose  = document.getElementById('btnAboutClose');
+const btnAboutOk     = document.getElementById('btnAboutOk');
+const btnOpenUsage   = document.getElementById('btnOpenUsage');
+const btnOpenMath    = document.getElementById('btnOpenMath');
+const usageModal     = document.getElementById('usageModal');
+const mathModal      = document.getElementById('mathModal');
+
+function applyTheme(theme) {
+  const dark = theme === 'dark';
+  document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+  themeIcon.textContent  = dark ? '☀️' : '🌙';
+  themeLabel.textContent = dark ? 'Modo claro' : 'Modo oscuro';
+  syncThreeTheme();
+}
+
+function setOptionsOpen(open) {
+  optionsMenu.classList.toggle('hidden', !open);
+  btnOptions.setAttribute('aria-expanded', String(open));
+}
+
+function openModal(modal) {
+  [aboutModal, usageModal, mathModal].forEach(m => m.classList.toggle('hidden', m !== modal));
+  if (modal) {
+    const body = modal.querySelector('.doc-body');
+    if (body) body.scrollTop = 0;
+  }
+}
+
+function closeAllModals() {
+  openModal(null);
+}
+
+btnOptions.addEventListener('click', (e) => {
+  e.stopPropagation();
+  const isClosed = optionsMenu.classList.contains('hidden');
+  setOptionsOpen(isClosed);
+});
+
+btnToggleTheme.addEventListener('click', () => {
+  const next = isDarkTheme() ? 'light' : 'dark';
+  localStorage.setItem(THEME_KEY, next);
+  applyTheme(next);
+  setOptionsOpen(false);
+});
+
+btnAboutProject.addEventListener('click', () => {
+  setOptionsOpen(false);
+  openModal(aboutModal);
+});
+
+btnOpenUsage.addEventListener('click', () => openModal(usageModal));
+btnOpenMath.addEventListener('click',  () => openModal(mathModal));
+
+document.getElementById('btnUsageBack').addEventListener('click',   () => openModal(aboutModal));
+document.getElementById('btnMathBack').addEventListener('click',    () => openModal(aboutModal));
+document.getElementById('btnUsageToMath').addEventListener('click', () => openModal(mathModal));
+document.getElementById('btnMathToUsage').addEventListener('click', () => openModal(usageModal));
+
+[btnAboutClose, btnAboutOk,
+  document.getElementById('btnUsageClose'), document.getElementById('btnUsageOk'),
+  document.getElementById('btnMathClose'),  document.getElementById('btnMathOk')
+].forEach(btn => btn.addEventListener('click', closeAllModals));
+
+[aboutModal, usageModal, mathModal].forEach(modal => {
+  modal.addEventListener('click', (e) => {
+    if (e.target === modal) closeAllModals();
+  });
+});
+
+document.addEventListener('click', (e) => {
+  if (!document.getElementById('optionsMenuWrap').contains(e.target)) {
+    setOptionsOpen(false);
+  }
+});
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') {
+    setOptionsOpen(false);
+    closeAllModals();
+  }
+});
+
+// ═══════════════════════════════════════════════════════════
 //  ARRANQUE
 // ═══════════════════════════════════════════════════════════
+applyTheme(localStorage.getItem(THEME_KEY) || 'light');
 clearResults();
 syncSummaryCards();
 initThree();

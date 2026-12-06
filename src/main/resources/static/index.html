@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=4" />
+  <link rel="stylesheet" href="style.css?v=1.0.6" />
 </head>
 <body>
 
@@ -23,6 +23,27 @@
       <span class="logo-name">TunnelCalc</span>
       <span class="header-sep">—</span>
       <span class="header-sub">Modelo de Estimación de Excavación de Túneles — Jala University</span>
+    </div>
+
+    <div class="options-menu-wrap" id="optionsMenuWrap">
+      <button class="options-btn" id="btnOptions" type="button" aria-haspopup="true" aria-expanded="false" aria-label="Opciones" title="Opciones">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <circle cx="12" cy="5" r="2" />
+          <circle cx="12" cy="12" r="2" />
+          <circle cx="12" cy="19" r="2" />
+        </svg>
+      </button>
+
+      <div class="options-dropdown hidden" id="optionsMenu" role="menu" aria-labelledby="btnOptions">
+        <button class="options-item" id="btnToggleTheme" type="button" role="menuitem">
+          <span class="options-item-icon" id="themeIcon" aria-hidden="true">🌙</span>
+          <span id="themeLabel">Modo oscuro</span>
+        </button>
+        <button class="options-item" id="btnAboutProject" type="button" role="menuitem">
+          <span class="options-item-icon" aria-hidden="true">ℹ️</span>
+          <span>Acerca del proyecto</span>
+        </button>
+      </div>
     </div>
   </header>
 
@@ -326,6 +347,347 @@
 
   </div><!-- /.main-layout -->
 
+  <!-- ══ MODAL: Acerca del proyecto ════════════════════════════ -->
+  <div class="modal-backdrop hidden" id="aboutModal" role="dialog" aria-modal="true" aria-labelledby="aboutModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div class="modal-title-wrap">
+          <div class="logo-box">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 18 Q3 6 12 6 Q21 6 21 18"/>
+              <line x1="3" y1="18" x2="21" y2="18"/>
+            </svg>
+          </div>
+          <div>
+            <h2 class="modal-title" id="aboutModalTitle">Acerca del proyecto</h2>
+            <p class="modal-subtitle">TunnelCalc · Versión 1.0.5</p>
+          </div>
+        </div>
+        <button class="modal-close" id="btnAboutClose" type="button" aria-label="Cerrar">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="about-info-grid">
+          <div class="about-info-item">
+            <span class="about-label">Nombre del proyecto</span>
+            <span class="about-value">TunnelCalc</span>
+          </div>
+          <div class="about-info-item">
+            <span class="about-label">Versión</span>
+            <span class="about-value">1.0.5</span>
+          </div>
+          <div class="about-info-item about-info-full">
+            <span class="about-label">Institución</span>
+            <span class="about-value">Jala University</span>
+          </div>
+        </div>
+
+        <div class="about-members-block">
+          <div class="about-label">Integrantes del proyecto</div>
+          <ul class="about-members-list">
+            <li>Andres Veizaga</li>
+            <li>Camila Mamani</li>
+            <li>Devora Flores</li>
+            <li>Luciano Gonzalez</li>
+          </ul>
+        </div>
+
+        <div class="about-actions">
+          <button class="about-action-btn" id="btnOpenUsage" type="button">
+            <div class="about-action-info">
+              <span class="about-action-title">Funcionamiento de la página</span>
+              <span class="about-action-sub">Guía de uso y funcionalidades</span>
+            </div>
+            <span class="about-action-arrow">→</span>
+          </button>
+          <button class="about-action-btn" id="btnOpenMath" type="button">
+            <div class="about-action-info">
+              <span class="about-action-title">Marco matemático</span>
+              <span class="about-action-sub">Integrales, Cobb-Douglas y fórmulas</span>
+            </div>
+            <span class="about-action-arrow">→</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn-overlay-next" id="btnAboutOk" type="button">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ MODAL: Funcionamiento de la página ════════════════════ -->
+  <div class="modal-backdrop hidden" id="usageModal" role="dialog" aria-modal="true" aria-labelledby="usageModalTitle">
+    <div class="modal-card modal-card-doc">
+      <div class="modal-header">
+        <div class="modal-title-wrap">
+          <div class="logo-box">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 18 Q3 6 12 6 Q21 6 21 18"/>
+              <line x1="3" y1="18" x2="21" y2="18"/>
+            </svg>
+          </div>
+          <div>
+            <h2 class="modal-title" id="usageModalTitle">Funcionamiento de la página</h2>
+            <p class="modal-subtitle">TunnelCalc · Cálculo 2 (MATH-126) · Jala University</p>
+          </div>
+        </div>
+        <button class="modal-close" id="btnUsageClose" type="button" aria-label="Cerrar">✕</button>
+      </div>
+
+      <div class="modal-body doc-body">
+        <section class="doc-section">
+          <h3 class="doc-h3">¿Qué es TunnelCalc?</h3>
+          <p class="doc-p">
+            <strong>TunnelCalc</strong> (Modelo de Estimación de Excavación de Túneles) es una aplicación web interactiva desarrollada para estimar de manera rápida, estructurada y visual el volumen de excavación, el ritmo operativo, el tiempo requerido y el costo de mano de obra en proyectos de construcción de túneles viales.
+          </p>
+          <p class="doc-p">
+            Su propósito es brindar a estudiantes, docentes y equipos técnicos una herramienta didáctica y de apoyo inicial que conecte los modelos matemáticos de <strong>Cálculo II</strong> con la toma de decisiones en ingeniería civil y planificación de obra.
+          </p>
+        </section>
+
+        <section class="doc-section">
+          <h3 class="doc-h3">¿Por qué surge esta aplicación?</h3>
+          <p class="doc-p">
+            En la planificación preliminar de obras subterráneas suelen separarse el análisis geométrico del túnel y la estimación de productividad y costos. Las hojas de cálculo tradicionales entregan resultados numéricos aislados sin permitir visualizar la geometría ni comprender cómo cambian los indicadores al variar el terreno o el nivel de mecanización. TunnelCalc centraliza todo el flujo en una interfaz guiada y visual.
+          </p>
+        </section>
+
+        <section class="doc-section">
+          <h3 class="doc-h3">Principales funcionalidades y flujo de uso</h3>
+          <ol class="doc-step-list">
+            <li>
+              <strong>Selección geotécnica del terreno:</strong>
+              En <em>Tipo de terreno → Configurar</em> puedes elegir entre <em>Tierra blanda / Suelo</em>, <em>Terreno mixto</em>, <em>Roca suave / blanda</em> y <em>Roca dura</em>. Cada opción asigna automáticamente el factor de productividad geotécnica (<em>A</em>) junto con su descripción técnica.
+            </li>
+            <li>
+              <strong>Selección del método constructivo:</strong>
+              En <em>Método de excavación → Configurar</em> puedes escoger entre <em>Excavación Manual / Tradicional</em>, <em>Semimecanizada</em>, <em>Mecanizada</em> y <em>Automatizada (TBM)</em>, visualizando la proporción entre trabajo humano y maquinaria junto con los exponentes <em>α</em> y <em>β</em>.
+            </li>
+            <li>
+              <strong>Ingreso de parámetros geométricos y operativos:</strong>
+              En el panel lateral ingresas el radio de bóveda (<em>r</em>), altura lateral (<em>h</em>), longitud del túnel (<em>L</em>), cantidad de trabajadores (<em>L</em>), cantidad de maquinaria (<em>K</em>), horas por día (<em>T<sub>d</sub></em>) y salario diario por trabajador (<em>S<sub>d</sub></em>), y presionas <em>Calcular estimación</em>.
+            </li>
+            <li>
+              <strong>Visualización 3D interactiva del túnel:</strong>
+              El panel derecho renderiza en tiempo real la sección semicircular superior combinada con los muros laterales y la longitud total extruida, incluyendo controles para rotar, acercar, alejar y restablecer la cámara.
+            </li>
+            <li>
+              <strong>Panel de resultados instantáneos:</strong>
+              Muestra de forma clara el volumen total del túnel (m³), la tasa de producción horaria <em>Q</em> (m³/hora), el tiempo estimado de excavación en jornadas completas (días) y el costo total de mano de obra (USD).
+            </li>
+          </ol>
+        </section>
+
+        <section class="doc-section">
+          <h3 class="doc-h3">Valor didáctico y creativo</h3>
+          <p class="doc-p">
+            TunnelCalc integra en un mismo entorno el modelado geométrico tridimensional, la modelación multivariable mediante funciones Cobb-Douglas y la estimación de tiempos y costos de jornada completa, permitiendo comparar escenarios operativos de forma intuitiva e inmediata.
+          </p>
+        </section>
+      </div>
+
+      <div class="modal-footer modal-footer-split">
+        <button class="btn-overlay-back" id="btnUsageBack" type="button">← Volver a Acerca</button>
+        <div class="modal-footer-right">
+          <button class="btn-overlay-back" id="btnUsageToMath" type="button">Ver Marco matemático →</button>
+          <button class="btn-overlay-next" id="btnUsageOk" type="button">Cerrar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ MODAL: Marco matemático ═══════════════════════════════ -->
+  <div class="modal-backdrop hidden" id="mathModal" role="dialog" aria-modal="true" aria-labelledby="mathModalTitle">
+    <div class="modal-card modal-card-doc">
+      <div class="modal-header">
+        <div class="modal-title-wrap">
+          <div class="logo-box">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 18 Q3 6 12 6 Q21 6 21 18"/>
+              <line x1="3" y1="18" x2="21" y2="18"/>
+            </svg>
+          </div>
+          <div>
+            <h2 class="modal-title" id="mathModalTitle">Marco matemático</h2>
+            <p class="modal-subtitle">Relación con Cálculo II (MATH-126) · Modelo integral y Cobb-Douglas</p>
+          </div>
+        </div>
+        <button class="modal-close" id="btnMathClose" type="button" aria-label="Cerrar">✕</button>
+      </div>
+
+      <div class="modal-body doc-body">
+        <section class="doc-section">
+          <h3 class="doc-h3">Relación con Cálculo II</h3>
+          <p class="doc-p">
+            El proyecto aplica directamente geometría en el espacio, integración múltiple en coordenadas cilíndricas y cartesianas, funciones de varias variables, interpretación de parámetros y modelación de procesos continuos y discretos para transformar variables físicas y operativas en indicadores de planificación.
+          </p>
+        </section>
+
+        <section class="doc-section">
+          <h3 class="doc-h3">1. Geometría del túnel y cálculo de volumen</h3>
+          <p class="doc-p">
+            El túnel se modela como la unión de un semicilindro superior de radio <em>r</em> y un prisma rectangular inferior de altura <em>h</em> y ancho <em>2r</em>, proyectados a lo largo de la longitud total <em>L</em>.
+          </p>
+
+          <h4 class="doc-h4">1.1 Volumen superior (coordenadas cilíndricas)</h4>
+          <p class="doc-p">
+            Para el techo semicircular se parametrizan la longitud <em>x ∈ [0, L]</em>, el ángulo <em>θ ∈ [0, π]</em> y el radio <em>ρ ∈ [0, r]</em>:
+          </p>
+          <div class="math-block">
+            <span class="math-var">V<sub>1</sub></span> =
+            <span class="math-int"><sub>0</sub><sup>L</sup></span>
+            <span class="math-int"><sub>0</sub><sup>π</sup></span>
+            <span class="math-int"><sub>0</sub><sup>r</sup></span>
+            <em>ρ dρ dθ dx</em>
+            &nbsp;→&nbsp;
+            <span class="math-int"><sub>0</sub><sup>L</sup></span>
+            <span class="math-int"><sub>0</sub><sup>π</sup></span>
+            <span class="math-frac"><span>r²</span><span>2</span></span>
+            <em>dθ dx</em>
+            &nbsp;⇒&nbsp;
+            <strong>
+              V<sub>superior</sub> = <span class="math-frac"><span>π r² L</span><span>2</span></span>
+            </strong>
+          </div>
+
+          <h4 class="doc-h4">1.2 Volumen lateral / inferior (coordenadas cartesianas)</h4>
+          <p class="doc-p">
+            Para la sección rectangular inferior (<em>x ∈ [0, L]</em>, <em>y ∈ [−r, r]</em>, <em>z ∈ [0, h]</em>):
+          </p>
+          <div class="math-block">
+            <span class="math-var">V<sub>2</sub></span> =
+            <span class="math-int"><sub>0</sub><sup>L</sup></span>
+            <span class="math-int"><sub>−r</sub><sup>r</sup></span>
+            <span class="math-int"><sub>0</sub><sup>h</sup></span>
+            <em>1 dz dy dx</em>
+            &nbsp;=&nbsp;
+            <span class="math-int"><sub>0</sub><sup>L</sup></span>
+            <em>2 r h dx</em>
+            &nbsp;⇒&nbsp;
+            <strong>V<sub>inferior</sub> = 2 r h L</strong>
+          </div>
+
+          <h4 class="doc-h4">1.3 Volumen total de excavación</h4>
+          <p class="doc-p">
+            Sumando ambas regiones se obtiene el volumen total en m³ (con <em>r</em>, <em>h</em> y <em>L</em> en metros):
+          </p>
+          <div class="math-block math-block-highlight">
+            V<sub>túnel</sub> = V<sub>superior</sub> + V<sub>inferior</sub> =
+            <span class="math-frac"><span>π r² L</span><span>2</span></span> + 2 r h L =
+            <strong><span class="math-frac"><span>r² · π · L + 4 · h · r · L</span><span>2</span></span></strong>
+          </div>
+        </section>
+
+        <section class="doc-section">
+          <h3 class="doc-h3">2. Función de producción multivariable de Cobb-Douglas</h3>
+          <p class="doc-p">
+            Para determinar la tasa de excavación por hora de operación continua se emplea una función multivariable de tipo Cobb-Douglas:
+          </p>
+          <div class="math-block math-block-highlight">
+            <strong>Q = A · L<sup>α</sup> · K<sup>β</sup></strong>
+          </div>
+
+          <div class="doc-table-wrap">
+            <table class="doc-table">
+              <thead>
+                <tr>
+                  <th>Variable</th>
+                  <th>Significado en TunnelCalc</th>
+                  <th>Unidad</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td><strong>Q</strong></td><td>Volumen excavado por hora de operación continua</td><td>m³/hora</td></tr>
+                <tr><td><strong>A</strong></td><td>Factor de productividad (eficiencia según terreno y condiciones)</td><td>Índice / Factor</td></tr>
+                <tr><td><strong>L</strong></td><td>Cantidad de trabajo humano asignado al frente de obra</td><td>Trabajadores</td></tr>
+                <tr><td><strong>K</strong></td><td>Cantidad de maquinaria pesada o frentes de equipo activos</td><td>Maquinaria</td></tr>
+                <tr><td><strong>α</strong></td><td>Elasticidad de la producción respecto al trabajo humano</td><td>Adimensional</td></tr>
+                <tr><td><strong>β</strong></td><td>Elasticidad de la producción respecto a la maquinaria</td><td>Adimensional</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h4 class="doc-h4">2.1 Factor de productividad (A) según tipo de terreno</h4>
+          <p class="doc-p">
+            La variable <strong>A</strong> actúa como multiplicador de eficiencia que refleja qué tan fácil o difícil es excavar el terreno independientemente de la cantidad de personal o máquinas.
+          </p>
+          <div class="doc-table-wrap">
+            <table class="doc-table">
+              <thead>
+                <tr>
+                  <th>Tipo de terreno</th>
+                  <th>Descripción geotécnica</th>
+                  <th>Valor de A</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td>Tierra blanda / Suelo</td><td>Arcilla, arena compacta o tierra común</td><td><strong>12</strong></td></tr>
+                <tr><td>Terreno mixto</td><td>Tierra blanda intercalada con bolones o roca fracturada</td><td><strong>8.5</strong></td></tr>
+                <tr><td>Roca suave / blanda</td><td>Lutita, arenisca poco cementada o roca meteorizada</td><td><strong>4</strong></td></tr>
+                <tr><td>Roca dura</td><td>Granito, basalto o cuarcita masiva</td><td><strong>2.5</strong></td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h4 class="doc-h4">2.2 Exponentes α y β según el método constructivo</h4>
+          <p class="doc-p">
+            Los exponentes <strong>α</strong> y <strong>β</strong> representan el peso relativo de cada recurso en el avance de la excavación:
+          </p>
+          <div class="doc-table-wrap">
+            <table class="doc-table">
+              <thead>
+                <tr>
+                  <th>Método de excavación</th>
+                  <th>Protagonismo</th>
+                  <th>α (L)</th>
+                  <th>β (K)</th>
+                  <th>Interpretación práctica</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td>Manual / Tradicional</td><td>75% trabajo / 25% equipo</td><td><strong>0.75</strong></td><td><strong>0.25</strong></td><td>Depende principalmente de trabajadores; maquinaria como apoyo ligero</td></tr>
+                <tr><td>Semimecanizada</td><td>50% trabajo / 50% equipo</td><td><strong>0.50</strong></td><td><strong>0.50</strong></td><td>Equilibrio entre mano de obra y maquinaria neumática/jumbos</td></tr>
+                <tr><td>Mecanizada</td><td>25% trabajo / 75% equipo</td><td><strong>0.25</strong></td><td><strong>0.75</strong></td><td>Excavadoras, camiones y jumbos realizan el trabajo pesado</td></tr>
+                <tr><td>Automatizada (TBM)</td><td>10% trabajo / 90% equipo</td><td><strong>0.10</strong></td><td><strong>0.90</strong></td><td>Tuneladora integral realiza casi todo el ciclo; personal supervisa</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="doc-section">
+          <h3 class="doc-h3">3. Tiempo aproximado de excavación en horas y jornadas</h3>
+          <p class="doc-p">
+            Con el volumen total <em>V<sub>túnel</sub></em> y la tasa horaria <em>Q</em>, se calcula el tiempo neto en horas y luego se convierte a jornadas laborales completas de <em>T<sub>d</sub></em> horas/día aplicando la función techo para no subestimar días parciales:
+          </p>
+          <div class="math-block">
+            T<sub>horas</sub> = <span class="math-frac"><span>V<sub>túnel</sub></span><span>Q</span></span>
+            &nbsp;&nbsp;|&nbsp;&nbsp;
+            <strong>T = ⌈ <span class="math-frac"><span>T<sub>horas</sub></span><span>T<sub>d</sub></span></span> ⌉ = ⌈ <span class="math-frac"><span>V<sub>túnel</sub></span><span>Q · T<sub>d</sub></span></span> ⌉</strong>
+          </div>
+        </section>
+
+        <section class="doc-section">
+          <h3 class="doc-h3">4. Costo total de mano de obra (C<sub>co</sub>)</h3>
+          <p class="doc-p">
+            Finalmente, el costo total de mano de obra se obtiene multiplicando la cantidad de trabajadores <em>L</em>, el número de jornadas completas <em>T</em> y el salario diario por trabajador <em>S<sub>d</sub></em> (en USD/día):
+          </p>
+          <div class="math-block math-block-highlight">
+            <strong>C<sub>co</sub> = L × T × S<sub>d</sub></strong>
+          </div>
+        </section>
+      </div>
+
+      <div class="modal-footer modal-footer-split">
+        <button class="btn-overlay-back" id="btnMathBack" type="button">← Volver a Acerca</button>
+        <div class="modal-footer-right">
+          <button class="btn-overlay-back" id="btnMathToUsage" type="button">Ver Funcionamiento →</button>
+          <button class="btn-overlay-next" id="btnMathOk" type="button">Cerrar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <script type="importmap">
   {
     "imports": {
@@ -334,6 +696,6 @@
     }
   }
   </script>
-  <script type="module" src="app.js?v=4"></script>
+  <script type="module" src="app.js?v=1.0.6"></script>
 </body>
 </html>
