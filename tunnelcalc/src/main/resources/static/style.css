@@ -97,7 +97,7 @@ html, body {
 
 /* ══ SIDEBAR ═══════════════════════════════════════════════ */
 .sidebar {
-  width: 220px;
+  width: 275px;
   flex-shrink: 0;
   background: var(--sidebar-bg);
   border-right: 1px solid var(--border);
