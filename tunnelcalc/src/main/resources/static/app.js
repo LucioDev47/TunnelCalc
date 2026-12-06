@@ -1,13 +1,13 @@
 /**
- * TunnelCalc v3 — app.js
- * Layout oscuro de columna única. Three.js r165 vía importmap.
+ * TunnelCalc v4 — app.js
+ * Sidebar layout + overlays para terreno y método.
  */
 
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
 // ═══════════════════════════════════════════════════════════
-//  CONSTANTES
+//  DATOS
 // ═══════════════════════════════════════════════════════════
 const TERRAIN = {
   soft:     { label: 'Tierra blanda / Suelo', a: 12 },
@@ -24,24 +24,124 @@ const METHOD = {
 };
 
 // ═══════════════════════════════════════════════════════════
-//  REFERENCIAS DOM
+//  ESTADO
 // ═══════════════════════════════════════════════════════════
-const form        = document.getElementById('calcForm');
-const btnCalc     = document.getElementById('btnCalc');
-const btnText     = document.getElementById('btnText');
-const btnLoader   = document.getElementById('btnLoader');
-const formError   = document.getElementById('formError');
-const progressWrap = document.getElementById('progressWrap');
-const progressBar  = document.getElementById('progressBar');
+const state = { terrainType: null, method: null };
+
+// ═══════════════════════════════════════════════════════════
+//  OVERLAYS — terreno
+// ═══════════════════════════════════════════════════════════
+document.getElementById('btnConfigTerrain').addEventListener('click', () => {
+  syncTerrainCards();
+  document.getElementById('overlayTerrain').classList.remove('hidden');
+});
+
+document.getElementById('btnTerrainBack').addEventListener('click', () => {
+  document.getElementById('overlayTerrain').classList.add('hidden');
+});
+
+document.getElementById('btnTerrainApply').addEventListener('click', () => {
+  document.getElementById('overlayTerrain').classList.add('hidden');
+  syncSummaryCards();
+});
+
+document.querySelectorAll('#terrainGrid .sel-card').forEach(card => {
+  card.addEventListener('click', () => {
+    state.terrainType = card.dataset.terrain;
+    syncTerrainCards();
+  });
+});
+
+function syncTerrainCards() {
+  document.querySelectorAll('#terrainGrid .sel-card').forEach(card => {
+    const on = card.dataset.terrain === state.terrainType;
+    card.classList.toggle('selected', on);
+    card.querySelector('.sel-check').classList.toggle('hidden', !on);
+  });
+  const btn  = document.getElementById('btnTerrainApply');
+  const pill = document.getElementById('terrainPill');
+  if (state.terrainType) {
+    btn.disabled = false;
+    const t = TERRAIN[state.terrainType];
+    pill.textContent = `${t.label} · A = ${t.a}`;
+    pill.classList.remove('hidden');
+  } else {
+    btn.disabled = true;
+    pill.classList.add('hidden');
+  }
+}
+
+// ═══════════════════════════════════════════════════════════
+//  OVERLAYS — método
+// ═══════════════════════════════════════════════════════════
+document.getElementById('btnConfigMethod').addEventListener('click', () => {
+  syncMethodCards();
+  document.getElementById('overlayMethod').classList.remove('hidden');
+});
+
+document.getElementById('btnMethodBack').addEventListener('click', () => {
+  document.getElementById('overlayMethod').classList.add('hidden');
+});
+
+document.getElementById('btnMethodApply').addEventListener('click', () => {
+  document.getElementById('overlayMethod').classList.add('hidden');
+  syncSummaryCards();
+});
+
+document.querySelectorAll('#methodGrid .sel-card').forEach(card => {
+  card.addEventListener('click', () => {
+    state.method = card.dataset.method;
+    syncMethodCards();
+  });
+});
+
+function syncMethodCards() {
+  document.querySelectorAll('#methodGrid .sel-card').forEach(card => {
+    const on = card.dataset.method === state.method;
+    card.classList.toggle('selected', on);
+    card.querySelector('.sel-check').classList.toggle('hidden', !on);
+  });
+  const btn  = document.getElementById('btnMethodApply');
+  const pill = document.getElementById('methodPill');
+  if (state.method) {
+    btn.disabled = false;
+    const m = METHOD[state.method];
+    pill.textContent = `${m.label} · α = ${m.alpha} | β = ${m.beta}`;
+    pill.classList.remove('hidden');
+  } else {
+    btn.disabled = true;
+    pill.classList.add('hidden');
+  }
+}
+
+// ═══════════════════════════════════════════════════════════
+//  TARJETAS RESUMEN en sidebar
+// ═══════════════════════════════════════════════════════════
+function syncSummaryCards() {
+  const tEl = document.getElementById('summaryTerrain');
+  const mEl = document.getElementById('summaryMethod');
+
+  tEl.textContent = state.terrainType
+    ? `${TERRAIN[state.terrainType].label} · A = ${TERRAIN[state.terrainType].a}`
+    : 'No configurado';
+
+  mEl.textContent = state.method
+    ? `${METHOD[state.method].label} · α = ${METHOD[state.method].alpha}, β = ${METHOD[state.method].beta}`
+    : 'No configurado';
+}
 
 // ═══════════════════════════════════════════════════════════
 //  HELPERS UI
 // ═══════════════════════════════════════════════════════════
-function showError(msg) {
-  formError.textContent = msg;
-  formError.classList.remove('hidden');
-}
-function hideError() { formError.classList.add('hidden'); }
+const formError   = document.getElementById('formError');
+const progressWrap = document.getElementById('progressWrap');
+const progressBar  = document.getElementById('progressBar');
+const btnCalc     = document.getElementById('btnCalc');
+const btnText     = document.getElementById('btnText');
+const btnLoader   = document.getElementById('btnLoader');
+
+function showError(msg) { formError.textContent = msg; formError.classList.remove('hidden'); }
+function hideError()    { formError.classList.add('hidden'); }
 
 function setLoading(on) {
   btnCalc.disabled = on;
@@ -49,20 +149,16 @@ function setLoading(on) {
   btnLoader.classList.toggle('hidden', !on);
   if (on) {
     progressWrap.classList.remove('hidden');
-    animateProgress();
+    let w = 0;
+    const id = setInterval(() => {
+      w = Math.min(w + 4, 85);
+      progressBar.style.width = w + '%';
+      if (w >= 85) clearInterval(id);
+    }, 60);
   } else {
     progressWrap.classList.add('hidden');
     progressBar.style.width = '0%';
   }
-}
-
-function animateProgress() {
-  let w = 0;
-  const id = setInterval(() => {
-    w = Math.min(w + 4, 85);
-    progressBar.style.width = w + '%';
-    if (w >= 85) clearInterval(id);
-  }, 60);
 }
 
 function fmt(n, d = 2) {
@@ -73,13 +169,13 @@ function fmt(n, d = 2) {
 //  RESULTADOS
 // ═══════════════════════════════════════════════════════════
 function displayResults(result) {
-  const ids = {
+  const map = {
     'res-volume': fmt(result.tunnelVolume),
     'res-q':      fmt(result.productionRate),
     'res-days':   result.excavationDays.toLocaleString('es-CO'),
     'res-cost':   fmt(result.laborCost)
   };
-  for (const [id, val] of Object.entries(ids)) {
+  for (const [id, val] of Object.entries(map)) {
     const el = document.getElementById(id);
     el.textContent = val;
     el.classList.remove('empty');
@@ -89,11 +185,9 @@ function displayResults(result) {
   document.getElementById('res-beta').textContent  = result.beta;
   document.getElementById('paramsRow').classList.remove('hidden');
 
-  // Meta del panel 3D
-  const sel = document.getElementById('terrainType');
   const meta = document.getElementById('chartMeta');
   meta.innerHTML =
-    `K (máquinas) = <strong>${document.getElementById('machinery').value}</strong>` +
+    `K = <strong>${document.getElementById('machinery').value}</strong>` +
     `&nbsp;&nbsp;A = <strong>${result.afactor}</strong>` +
     `&nbsp;&nbsp;α = <strong>${result.alpha}</strong>` +
     `&nbsp;&nbsp;β = <strong>${result.beta}</strong>`;
@@ -113,43 +207,45 @@ function clearResults() {
 // ═══════════════════════════════════════════════════════════
 //  FORMULARIO
 // ═══════════════════════════════════════════════════════════
-form.addEventListener('submit', async (e) => {
+document.getElementById('calcForm').addEventListener('submit', async (e) => {
   e.preventDefault();
   hideError();
 
   const r            = parseFloat(document.getElementById('r').value);
   const h            = parseFloat(document.getElementById('h').value);
   const tunnelL      = parseFloat(document.getElementById('tunnelL').value);
-  const terrainType  = document.getElementById('terrainType').value;
   const workers      = parseInt(document.getElementById('workers').value, 10);
   const machinery    = parseInt(document.getElementById('machinery').value, 10);
-  const method       = document.getElementById('method').value;
   const workdayHours = parseFloat(document.getElementById('workdayHours').value);
   const dailyWage    = parseFloat(document.getElementById('dailyWage').value);
 
-  if (!(r > 0))                            { showError('El radio r debe ser mayor a 0.'); return; }
-  if (!(h >= 0))                           { showError('La altura h debe ser 0 o mayor.'); return; }
-  if (!(tunnelL > 0))                      { showError('La longitud L debe ser mayor a 0.'); return; }
-  if (!terrainType)                        { showError('Selecciona un tipo de terreno.'); return; }
-  if (!(workers >= 1))                     { showError('Trabajadores debe ser al menos 1.'); return; }
-  if (!(machinery >= 1))                   { showError('Maquinaria debe ser al menos 1.'); return; }
-  if (!method)                             { showError('Selecciona un método constructivo.'); return; }
+  if (!state.terrainType)                      { showError('Configura el tipo de terreno antes de calcular.'); return; }
+  if (!state.method)                           { showError('Configura el método de excavación antes de calcular.'); return; }
+  if (!(r > 0))                                { showError('El radio r debe ser mayor a 0.'); return; }
+  if (!(h >= 0))                               { showError('La altura h debe ser 0 o mayor.'); return; }
+  if (!(tunnelL > 0))                          { showError('La longitud L debe ser mayor a 0.'); return; }
+  if (!(workers >= 1))                         { showError('Trabajadores debe ser al menos 1.'); return; }
+  if (!(machinery >= 1))                       { showError('Maquinaria debe ser al menos 1.'); return; }
   if (!(workdayHours > 0 && workdayHours <= 24)) { showError('Jornada debe estar entre 1 y 24 h/día.'); return; }
-  if (!(dailyWage > 0))                    { showError('El salario diario debe ser mayor a 0.'); return; }
+  if (!(dailyWage > 0))                        { showError('El salario diario debe ser mayor a 0.'); return; }
 
   setLoading(true);
   try {
     const res = await fetch('/api/calculate', {
       method:  'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ r, h, tunnelL, terrainType, workers, machinery, method, workdayHours, dailyWage })
+      body: JSON.stringify({
+        r, h, tunnelL,
+        terrainType: state.terrainType,
+        workers, machinery,
+        method: state.method,
+        workdayHours, dailyWage
+      })
     });
     if (!res.ok) throw new Error((await res.text()) || `Error ${res.status}`);
 
     const result = await res.json();
     displayResults(result);
-
-    // Mostrar modelo 3D con valores validados
     showTunnel(r, h, tunnelL);
 
   } catch (err) {
@@ -180,29 +276,24 @@ function initThree() {
   renderer.setPixelRatio(window.devicePixelRatio);
   renderer.setSize(area.clientWidth, area.clientHeight);
 
-  // Luces
   scene.add(new THREE.AmbientLight(0xffffff, 0.6));
   const dir = new THREE.DirectionalLight(0xffffff, 1.0);
   dir.position.set(-10, 20, 15);
   scene.add(dir);
 
-  // OrbitControls
   controls = new OrbitControls(camera, renderer.domElement);
   controls.enableDamping = true;
   controls.dampingFactor = 0.08;
   controls.minDistance   = 2;
   controls.maxDistance   = 2000;
 
-  // Resize
   new ResizeObserver(() => {
-    const w = area.clientWidth;
-    const h = area.clientHeight;
+    const w = area.clientWidth, h = area.clientHeight;
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
     renderer.setSize(w, h);
   }).observe(area);
 
-  // Loop
   (function animate() {
     requestAnimationFrame(animate);
     controls.update();
@@ -211,66 +302,49 @@ function initThree() {
   })();
 }
 
-function buildTunnelGeo(r, h, L) {
-  const shape = new THREE.Shape();
-  shape.moveTo(-r, 0);
-  shape.lineTo(-r, h);
-  shape.absarc(0, h, r, Math.PI, 0, true);
-  shape.lineTo(r, 0);
-  shape.lineTo(-r, 0);
-  return new THREE.ExtrudeGeometry(shape, { depth: L, bevelEnabled: false });
-}
-
 function showTunnel(r, h, L) {
-  // Malla — solo la primera vez
   if (!gridAdded) {
-    const grid = new THREE.GridHelper(600, 40, 0xd1d5db, 0xe5e7eb);
-    scene.add(grid);
+    scene.add(new THREE.GridHelper(600, 40, 0xd1d5db, 0xe5e7eb));
     gridAdded = true;
   }
-
-  // Eliminar malla anterior
   if (tunnelMesh) {
     scene.remove(tunnelMesh);
     tunnelMesh.geometry.dispose();
     tunnelMesh = null;
   }
 
-  const geo = buildTunnelGeo(r, h, L);
+  const shape = new THREE.Shape();
+  shape.moveTo(-r, 0);
+  shape.lineTo(-r, h);
+  shape.absarc(0, h, r, Math.PI, 0, true);
+  shape.lineTo(r, 0);
+  shape.lineTo(-r, 0);
+
+  const geo = new THREE.ExtrudeGeometry(shape, { depth: L, bevelEnabled: false });
   geo.translate(0, 0, -L / 2);
 
   tunnelMesh = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({
-    color:     0x6b7280,
-    side:      THREE.DoubleSide,
-    roughness: 0.6,
-    metalness: 0.15
+    color: 0x6b7280, side: THREE.DoubleSide, roughness: 0.6, metalness: 0.15
   }));
   scene.add(tunnelMesh);
 
-  // Cámara proporcional
   const maxDim = Math.max(r * 2, h + r, L);
   camera.position.set(maxDim * 0.6, (h + r) * 0.9, maxDim * 1.1);
   controls.target.set(0, (h + r) / 2, 0);
   camera.lookAt(controls.target);
   controls.update();
 
-  // Mostrar elementos del panel
   document.getElementById('canvasPlaceholder').classList.add('hidden');
   document.getElementById('canvasControls').classList.remove('hidden');
   ['ann-L','ann-r','ann-h'].forEach(id => document.getElementById(id).classList.remove('hidden'));
-
-  // Actualizar valores de anotaciones
   document.getElementById('ann-L-val').textContent = L;
   document.getElementById('ann-r-val').textContent = r;
   document.getElementById('ann-h-val').textContent = h;
 }
 
-// ── Anotaciones ────────────────────────────────────────────
 function updateAnnotations() {
   const area = document.getElementById('canvasArea');
-  const W = area.clientWidth;
-  const H = area.clientHeight;
-
+  const W = area.clientWidth, H = area.clientHeight;
   const r = parseFloat(document.getElementById('r').value) || 5;
   const h = parseFloat(document.getElementById('h').value) || 4;
   const L = parseFloat(document.getElementById('tunnelL').value) || 200;
@@ -279,7 +353,6 @@ function updateAnnotations() {
     const v = v3.clone().project(camera);
     return { x: (v.x * .5 + .5) * W, y: (-v.y * .5 + .5) * H };
   }
-
   placeAnn('ann-L', toCSS(new THREE.Vector3(r * .3, (h + r) * .6,  L * .35)));
   placeAnn('ann-r', toCSS(new THREE.Vector3(r * .1, h + r + .5,   -L / 2)));
   placeAnn('ann-h', toCSS(new THREE.Vector3(r + .3, h * .5,        -L / 2)));
@@ -291,20 +364,11 @@ function placeAnn(id, pos) {
   el.style.top  = pos.y + 'px';
 }
 
-// ── Controles de cámara ────────────────────────────────────
-document.getElementById('ctrl-rotL').addEventListener('click', () => {
-  controls.azimuthAngle -= Math.PI / 8; controls.update();
-});
-document.getElementById('ctrl-rotR').addEventListener('click', () => {
-  controls.azimuthAngle += Math.PI / 8; controls.update();
-});
-document.getElementById('ctrl-zoomIn').addEventListener('click', () => {
-  camera.position.multiplyScalar(0.8); controls.update();
-});
-document.getElementById('ctrl-zoomOut').addEventListener('click', () => {
-  camera.position.multiplyScalar(1.25); controls.update();
-});
-document.getElementById('ctrl-reset').addEventListener('click', () => {
+document.getElementById('ctrl-rotL').addEventListener('click',   () => { controls.azimuthAngle -= Math.PI / 8; controls.update(); });
+document.getElementById('ctrl-rotR').addEventListener('click',   () => { controls.azimuthAngle += Math.PI / 8; controls.update(); });
+document.getElementById('ctrl-zoomIn').addEventListener('click', () => { camera.position.multiplyScalar(0.8);  controls.update(); });
+document.getElementById('ctrl-zoomOut').addEventListener('click',() => { camera.position.multiplyScalar(1.25); controls.update(); });
+document.getElementById('ctrl-reset').addEventListener('click',  () => {
   const r = parseFloat(document.getElementById('r').value) || 5;
   const h = parseFloat(document.getElementById('h').value) || 4;
   const L = parseFloat(document.getElementById('tunnelL').value) || 200;
@@ -318,4 +382,5 @@ document.getElementById('ctrl-reset').addEventListener('click', () => {
 //  ARRANQUE
 // ═══════════════════════════════════════════════════════════
 clearResults();
+syncSummaryCards();
 initThree();

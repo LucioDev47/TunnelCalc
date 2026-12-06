@@ -29,49 +29,46 @@
   <!-- ══ LAYOUT PRINCIPAL ════════════════════════════════════ -->
   <div class="main-layout">
 
-    <!-- ── Columna izquierda ──────────────────────────────── -->
+    <!-- ── Sidebar izquierda ─────────────────────────────── -->
     <aside class="sidebar">
 
-      <!-- PARÁMETROS DE ENTRADA -->
       <div class="sidebar-section">
         <div class="section-title">Parámetros de entrada</div>
+
+        <!-- Tarjeta resumen terreno -->
+        <button class="config-card" id="btnConfigTerrain" type="button">
+          <div class="config-card-info">
+            <span class="config-card-title">Tipo de terreno</span>
+            <span class="config-card-value" id="summaryTerrain">No configurado</span>
+          </div>
+          <span class="config-card-link">Configurar →</span>
+        </button>
+
+        <!-- Tarjeta resumen método -->
+        <button class="config-card" id="btnConfigMethod" type="button">
+          <div class="config-card-info">
+            <span class="config-card-title">Método de excavación</span>
+            <span class="config-card-value" id="summaryMethod">No configurado</span>
+          </div>
+          <span class="config-card-link">Configurar →</span>
+        </button>
 
         <form id="calcForm" novalidate>
 
           <!-- Dimensiones del túnel -->
           <div class="field-block">
             <div class="field-block-title">Dimensiones del túnel</div>
-
             <div class="field">
               <label for="r">Radio de bóveda <em>r</em> (m)</label>
               <input type="number" id="r" placeholder="ej. 5" min="0.1" step="0.1" />
             </div>
-
             <div class="field">
               <label for="h">Altura lateral <em>h</em> (m)</label>
               <input type="number" id="h" placeholder="ej. 4.5" min="0" step="0.1" />
             </div>
-
             <div class="field">
               <label for="tunnelL">Longitud del túnel <em>L</em> (m)</label>
-              <div class="input-with-btn">
-                <input type="number" id="tunnelL" placeholder="ej. 1000" min="1" step="1" />
-              </div>
-            </div>
-          </div>
-
-          <!-- Tipo de terreno -->
-          <div class="field-block">
-            <div class="field-block-title">Tipo de terreno</div>
-            <div class="field">
-              <label for="terrainType">Seleccionar tipo de terreno</label>
-              <select id="terrainType">
-                <option value="" disabled selected>— Seleccione —</option>
-                <option value="soft">Tierra blanda / Suelo &nbsp;(A = 12)</option>
-                <option value="mixed">Terreno mixto &nbsp;(A = 8.5)</option>
-                <option value="softRock">Roca suave / blanda &nbsp;(A = 4)</option>
-                <option value="hardRock">Roca dura &nbsp;(A = 2.5)</option>
-              </select>
+              <input type="number" id="tunnelL" placeholder="ej. 1000" min="1" step="1" />
             </div>
           </div>
 
@@ -88,30 +85,15 @@
             </div>
           </div>
 
-          <!-- Método constructivo -->
-          <div class="field-block">
-            <div class="field-block-title">Método constructivo</div>
-            <div class="field">
-              <label for="method">Nivel de mecanización</label>
-              <select id="method">
-                <option value="" disabled selected>— Seleccione —</option>
-                <option value="manual">Manual / Tradicional &nbsp;(α=0.75, β=0.25)</option>
-                <option value="semi">Semimecanizada &nbsp;(α=0.50, β=0.50)</option>
-                <option value="mechanized">Mecanizada &nbsp;(α=0.25, β=0.75)</option>
-                <option value="automated">Automatizada &nbsp;(α=0.10, β=0.90)</option>
-              </select>
-            </div>
-          </div>
-
           <!-- Jornada y salario -->
           <div class="field-block">
             <div class="field-block-title">Jornada y salario</div>
             <div class="field">
-              <label for="workdayHours">Horas de trabajo por día <em>T<sub>d</sub></em></label>
+              <label for="workdayHours">Horas por día <em>T<sub>d</sub></em></label>
               <input type="number" id="workdayHours" placeholder="ej. 8" min="1" max="24" step="0.5" />
             </div>
             <div class="field">
-              <label for="dailyWage">Salario diario por trabajador <em>S<sub>d</sub></em> (USD)</label>
+              <label for="dailyWage">Salario diario <em>S<sub>d</sub></em> (USD)</label>
               <input type="number" id="dailyWage" placeholder="ej. 45" min="0.01" step="0.01" />
             </div>
           </div>
@@ -123,7 +105,7 @@
           </div>
 
           <button type="submit" class="btn-calc" id="btnCalc">
-            <span id="btnText">Calcular</span>
+            <span id="btnText">Calcular estimación</span>
             <span id="btnLoader" class="hidden">Calculando…</span>
           </button>
 
@@ -134,52 +116,42 @@
       <div class="sidebar-section">
         <div class="section-title">Resultados</div>
         <div class="results-grid">
-
           <div class="result-card">
             <div class="result-label">Volumen del túnel</div>
             <div class="result-accent-line"></div>
-            <div class="result-value" id="res-volume">—</div>
+            <div class="result-value empty" id="res-volume">—</div>
             <div class="result-unit">m³</div>
           </div>
-
           <div class="result-card">
             <div class="result-label">Tasa de producción <em>Q</em></div>
             <div class="result-accent-line"></div>
-            <div class="result-value" id="res-q">—</div>
+            <div class="result-value empty" id="res-q">—</div>
             <div class="result-unit">m³/hora</div>
           </div>
-
           <div class="result-card">
             <div class="result-label">Tiempo de excavación</div>
             <div class="result-accent-line"></div>
-            <div class="result-value" id="res-days">—</div>
+            <div class="result-value empty" id="res-days">—</div>
             <div class="result-unit">días</div>
           </div>
-
           <div class="result-card">
             <div class="result-label">Costo de mano de obra</div>
             <div class="result-accent-line"></div>
-            <div class="result-value" id="res-cost">—</div>
+            <div class="result-value empty" id="res-cost">—</div>
             <div class="result-unit">USD</div>
           </div>
-
         </div>
-
-        <!-- Parámetros resueltos -->
         <div class="params-row hidden" id="paramsRow">
-          A = <strong id="res-a">—</strong>
-          &nbsp;·&nbsp;
-          α = <strong id="res-alpha">—</strong>
-          &nbsp;·&nbsp;
+          A = <strong id="res-a">—</strong>&nbsp;·&nbsp;
+          α = <strong id="res-alpha">—</strong>&nbsp;·&nbsp;
           β = <strong id="res-beta">—</strong>
         </div>
-
       </div>
 
     </aside>
 
     <!-- ── Panel derecho — Vista 3D ───────────────────────── -->
-    <div class="chart-panel">
+    <div class="chart-panel" id="chartPanel">
       <div class="chart-panel-header">
         <span class="chart-panel-title">Vista 3D del Túnel — Sección transversal extruida</span>
         <span class="chart-panel-meta hidden" id="chartMeta"></span>
@@ -188,7 +160,6 @@
       <div class="canvas-area" id="canvasArea">
         <canvas id="tunnelCanvas"></canvas>
 
-        <!-- Anotaciones -->
         <div class="annotation hidden" id="ann-L">
           <span class="ann-dot blue"></span>
           <span class="ann-text">L = <span id="ann-L-val">—</span> m</span>
@@ -202,13 +173,11 @@
           <span class="ann-text">h = <span id="ann-h-val">—</span> m</span>
         </div>
 
-        <!-- Placeholder -->
         <div class="canvas-placeholder" id="canvasPlaceholder">
-          Ingresa los parámetros y haz clic en <strong>Calcular</strong> para ver la gráfica.
+          Ingresa los parámetros y haz clic en <strong>Calcular estimación</strong> para ver el modelo 3D.
         </div>
       </div>
 
-      <!-- Controles de cámara -->
       <div class="canvas-controls hidden" id="canvasControls">
         <button class="ctrl-btn" id="ctrl-rotL" title="Rotar izquierda">↺</button>
         <button class="ctrl-btn" id="ctrl-rotR" title="Rotar derecha">↻</button>
@@ -216,7 +185,144 @@
         <button class="ctrl-btn" id="ctrl-zoomOut" title="Alejar">－</button>
         <button class="ctrl-btn" id="ctrl-reset" title="Restablecer vista">⌂</button>
       </div>
-    </div>
+
+      <!-- ── OVERLAY: Selección de terreno ──────────────── -->
+      <div class="overlay hidden" id="overlayTerrain">
+        <div class="overlay-header">
+          <div>
+            <h2 class="overlay-title">Tipo de terreno a excavar</h2>
+            <p class="overlay-desc">Define el tipo de suelo o roca para asignar el factor de productividad (A)</p>
+          </div>
+          <div class="overlay-pill hidden" id="terrainPill"></div>
+        </div>
+
+        <div class="sel-grid" id="terrainGrid">
+
+          <div class="sel-card" data-terrain="soft">
+            <div class="sel-check hidden">✓</div>
+            <div class="sel-icon">🌱</div>
+            <div class="sel-name">Tierra blanda / Suelo</div>
+            <div class="sel-factor-pill">Factor A = 12</div>
+            <div class="sel-subtitle">Suelo cohesivo o granular</div>
+            <div class="sel-desc">Arcilla, arena compacta o tierra común.</div>
+            <div class="sel-impl">Excavación rápida con frente continuo y entibado ligero.</div>
+          </div>
+
+          <div class="sel-card" data-terrain="mixed">
+            <div class="sel-check hidden">✓</div>
+            <div class="sel-icon">⬦</div>
+            <div class="sel-name">Terreno mixto</div>
+            <div class="sel-factor-pill">Factor A = 8.5</div>
+            <div class="sel-subtitle">Transición suelo-roca</div>
+            <div class="sel-desc">Tierra blanda intercalada con bolones o roca fracturada.</div>
+            <div class="sel-impl">Rendimiento intermedio; requiere saneo y sostenimiento puntual.</div>
+          </div>
+
+          <div class="sel-card" data-terrain="softRock">
+            <div class="sel-check hidden">✓</div>
+            <div class="sel-icon">🪨</div>
+            <div class="sel-name">Roca suave / blanda</div>
+            <div class="sel-factor-pill">Factor A = 4</div>
+            <div class="sel-subtitle">Macizo rocoso meteorizado</div>
+            <div class="sel-desc">Lutita, arenisca poco cementada o roca meteorizada.</div>
+            <div class="sel-impl">Avance controlado por rozadora o martillo hidráulico.</div>
+          </div>
+
+          <div class="sel-card" data-terrain="hardRock">
+            <div class="sel-check hidden">✓</div>
+            <div class="sel-icon">🏔</div>
+            <div class="sel-name">Roca dura</div>
+            <div class="sel-factor-pill">Factor A = 2.5</div>
+            <div class="sel-subtitle">Macizo ígneo o metamórfico</div>
+            <div class="sel-desc">Granito, basalto o cuarcita masiva.</div>
+            <div class="sel-impl">Alta resistencia; exige ciclos de perforación y voladura o TBM.</div>
+          </div>
+
+        </div>
+
+        <div class="overlay-footer">
+          <button class="btn-overlay-back" id="btnTerrainBack">← Volver</button>
+          <button class="btn-overlay-next" id="btnTerrainApply" disabled>Aplicar →</button>
+        </div>
+      </div>
+
+      <!-- ── OVERLAY: Selección de método ───────────────── -->
+      <div class="overlay hidden" id="overlayMethod">
+        <div class="overlay-header">
+          <div>
+            <h2 class="overlay-title">Método de excavación</h2>
+            <p class="overlay-desc">Define el peso relativo entre trabajo humano (α) y maquinaria (β)</p>
+          </div>
+          <div class="overlay-pill hidden" id="methodPill"></div>
+        </div>
+
+        <div class="sel-grid" id="methodGrid">
+
+          <div class="sel-card" data-method="manual">
+            <div class="sel-check hidden">✓</div>
+            <div class="sel-icon">🔨</div>
+            <div class="sel-name">Excavación Manual / Tradicional</div>
+            <div class="sel-subtitle">Intensiva en mano de obra</div>
+            <div class="sel-desc">El esfuerzo depende de los trabajadores con herramientas manuales y apoyo menor de maquinaria auxiliar.</div>
+            <div class="prop-bar-wrap">
+              <span class="prop-label">75% trabajo</span>
+              <div class="prop-bar"><div class="prop-work" style="width:75%"></div><div class="prop-equip" style="width:25%"></div></div>
+              <span class="prop-label">25% equipo</span>
+            </div>
+            <div class="alpha-pill">α = 0.75 | β = 0.25</div>
+          </div>
+
+          <div class="sel-card" data-method="semi">
+            <div class="sel-check hidden">✓</div>
+            <div class="sel-icon">🏗</div>
+            <div class="sel-name">Excavación Semimecanizada</div>
+            <div class="sel-subtitle">Equilibrio trabajo-maquinaria</div>
+            <div class="sel-desc">Equilibrio operativo entre los trabajadores y maquinaria de carga y jumbos.</div>
+            <div class="prop-bar-wrap">
+              <span class="prop-label">50% trabajo</span>
+              <div class="prop-bar"><div class="prop-work" style="width:50%"></div><div class="prop-equip" style="width:50%"></div></div>
+              <span class="prop-label">50% equipo</span>
+            </div>
+            <div class="alpha-pill">α = 0.50 | β = 0.50</div>
+          </div>
+
+          <div class="sel-card" data-method="mechanized">
+            <div class="sel-check hidden">✓</div>
+            <div class="sel-icon">🚧</div>
+            <div class="sel-name">Excavación Mecanizada</div>
+            <div class="sel-subtitle">Predominio de maquinaria pesada</div>
+            <div class="sel-desc">Predominio de maquinaria pesada (rozadoras, jumbos hidráulicos y dumpers de alto rendimiento).</div>
+            <div class="prop-bar-wrap">
+              <span class="prop-label">25% trabajo</span>
+              <div class="prop-bar"><div class="prop-work" style="width:25%"></div><div class="prop-equip" style="width:75%"></div></div>
+              <span class="prop-label">75% equipo</span>
+            </div>
+            <div class="alpha-pill">α = 0.25 | β = 0.75</div>
+          </div>
+
+          <div class="sel-card" data-method="automated">
+            <div class="sel-check hidden">✓</div>
+            <div class="sel-icon">🤖</div>
+            <div class="sel-name">Excavación Automatizada (TBM)</div>
+            <div class="sel-subtitle">Control automatizado integral</div>
+            <div class="sel-desc">Tuneladora integral con control automatizado; el personal solo supervisa el trabajo.</div>
+            <div class="prop-bar-wrap">
+              <span class="prop-label">10% trabajo</span>
+              <div class="prop-bar"><div class="prop-work" style="width:10%"></div><div class="prop-equip" style="width:90%"></div></div>
+              <span class="prop-label">90% equipo</span>
+            </div>
+            <div class="alpha-pill">α = 0.10 | β = 0.90</div>
+          </div>
+
+        </div>
+
+        <div class="overlay-footer">
+          <button class="btn-overlay-back" id="btnMethodBack">← Volver</button>
+          <button class="btn-overlay-next" id="btnMethodApply" disabled>Aplicar →</button>
+        </div>
+      </div>
+
+    </div><!-- /.chart-panel -->
 
   </div><!-- /.main-layout -->
 
