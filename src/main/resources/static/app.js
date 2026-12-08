@@ -277,7 +277,7 @@ function createGridHelper() {
 
 function syncThreeTheme() {
   if (!scene) return;
-  scene.background = new THREE.Color(isDarkTheme() ? '#0f172a' : '#f8fafc');
+  scene.background = new THREE.Color(isDarkTheme() ? '#151e2e' : '#f8fafc');
   if (gridHelper) {
     scene.remove(gridHelper);
     gridHelper.geometry.dispose();
@@ -293,7 +293,7 @@ function initThree() {
   const canvas = document.getElementById('tunnelCanvas');
 
   scene = new THREE.Scene();
-  scene.background = new THREE.Color(isDarkTheme() ? '#0f172a' : '#f8fafc');
+  scene.background = new THREE.Color(isDarkTheme() ? '#151e2e' : '#f8fafc');
 
   camera = new THREE.PerspectiveCamera(45, area.clientWidth / area.clientHeight, 0.1, 10000);
 
@@ -515,8 +515,8 @@ function drawCobbChart() {
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
   const dark      = isDarkTheme();
-  const bgColor   = dark ? '#0f172a' : '#f8fafc';
-  const gridColor = dark ? '#1e293b' : '#e2e8f0';
+  const bgColor   = dark ? '#151e2e' : '#f8fafc';
+  const gridColor = dark ? '#243147' : '#e2e8f0';
   const axisColor = dark ? '#475569' : '#94a3b8';
   const textColor = dark ? '#cbd5e1' : '#475569';
   const lineColor = dark ? '#3b82f6' : '#2563eb';

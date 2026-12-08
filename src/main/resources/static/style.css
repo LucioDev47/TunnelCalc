@@ -7,7 +7,7 @@
 
 :root {
   /* ── Fondo y superficies (paleta v2) ── */
-  --bg:           #f0f2f5;
+  --bg:           #e8edf3;
   --sidebar-bg:   #ffffff;
   --card-bg:      #ffffff;
   --block-bg:     #f8fafc;
@@ -27,19 +27,21 @@
   --text-dim:     #94a3b8;
 
   /* ── Bordes ── */
-  --border:       #e2e8f0;
-  --border-light: #e2e8f0;
+  --border:       #dbe2ec;
+  --border-light: #dbe2ec;
   --pill-bg:      #f1f5f9;
   --shadow-lg:    0 10px 25px rgba(15, 23, 42, 0.14);
 
-  --radius:       6px;
+  --radius:       8px;
+  --tile-radius:  12px;
+  --tile-gap:     10px;
 }
 
 :root[data-theme="dark"] {
-  --bg:           #0f172a;
-  --sidebar-bg:   #1e293b;
-  --card-bg:      #1e293b;
-  --block-bg:     #162032;
+  --bg:           #0b1120;
+  --sidebar-bg:   #151e2e;
+  --card-bg:      #151e2e;
+  --block-bg:     #1b2538;
   --input-bg:     #0f172a;
 
   --blue:         #3b82f6;
@@ -53,9 +55,9 @@
   --text-muted:   #94a3b8;
   --text-dim:     #64748b;
 
-  --border:       #334155;
-  --border-light: #334155;
-  --pill-bg:      #334155;
+  --border:       #2a374f;
+  --border-light: #2a374f;
+  --pill-bg:      #2a374f;
   --shadow-lg:    0 12px 30px rgba(0, 0, 0, 0.45);
 }
 
@@ -68,13 +70,21 @@ html, body {
   overflow: hidden;
 }
 
+body {
+  display: flex;
+  flex-direction: column;
+  padding: var(--tile-gap);
+  gap: var(--tile-gap);
+}
+
 .hidden { display: none !important; }
 
 /* ══ HEADER ════════════════════════════════════════════════ */
 .app-header {
   height: 44px;
   background: var(--sidebar-bg);
-  border-bottom: 1px solid var(--border);
+  border: 1px solid var(--border);
+  border-radius: var(--tile-radius);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -121,25 +131,40 @@ html, body {
 /* ══ LAYOUT ════════════════════════════════════════════════ */
 .main-layout {
   display: flex;
-  height: calc(100vh - 44px);
+  gap: var(--tile-gap);
+  flex: 1;
+  min-height: 0;
 }
 
-/* ══ SIDEBAR ═══════════════════════════════════════════════ */
+/* ══ SIDEBAR (mosaicos independientes) ═════════════════════ */
 .sidebar {
-  width: 275px;
+  width: 280px;
   flex-shrink: 0;
-  background: var(--sidebar-bg);
-  border-right: 1px solid var(--border);
+  background: transparent;
   display: flex;
   flex-direction: column;
+  gap: var(--tile-gap);
+  min-height: 0;
+  overflow: hidden;
+}
+
+.sidebar-section {
+  background: var(--sidebar-bg);
+  border: 1px solid var(--border);
+  border-radius: var(--tile-radius);
+  padding: 12px;
+}
+
+.sidebar-section:first-child {
+  flex: 1;
+  min-height: 0;
   overflow-y: auto;
   scrollbar-width: thin;
   scrollbar-color: var(--border) transparent;
 }
 
-.sidebar-section {
-  border-bottom: 1px solid var(--border);
-  padding: 10px;
+.sidebar-section:last-child {
+  flex-shrink: 0;
 }
 
 .section-title {
@@ -148,15 +173,16 @@ html, body {
   letter-spacing: .1em;
   text-transform: uppercase;
   color: var(--text-muted);
-  padding: 4px 2px 8px;
+  padding: 2px 2px 8px;
 }
 
 /* ── Bloques de campos ──────────────────────────────────── */
 .field-block {
   background: var(--block-bg);
+  border: 1px solid var(--border);
   border-radius: var(--radius);
   padding: 8px 10px 10px;
-  margin-bottom: 6px;
+  margin-bottom: 8px;
 }
 
 .field-block-title {
@@ -274,7 +300,7 @@ select option { background: var(--block-bg); }
 }
 
 .result-card {
-  background: var(--card-bg);
+  background: var(--block-bg);
   border: 1px solid var(--border);
   border-radius: var(--radius);
   padding: 8px 10px 10px;
@@ -320,14 +346,17 @@ select option { background: var(--block-bg); }
 }
 .params-row strong { color: var(--orange); }
 
-/* ══ PANEL DERECHO — Vista 3D ══════════════════════════════ */
+/* ══ PANEL DERECHO — Vista 3D / Gráfica 2D ═════════════════ */
 .chart-panel {
   flex: 1;
   min-width: 0;
   display: flex;
   flex-direction: column;
-  background: var(--bg);
+  background: var(--sidebar-bg);
+  border: 1px solid var(--border);
+  border-radius: var(--tile-radius);
   overflow: hidden;
+  position: relative;
 }
 
 .chart-panel-header {
@@ -601,7 +630,7 @@ select option { background: var(--block-bg); }
   border: 1px solid var(--border);
   border-radius: var(--radius);
   padding: 8px 10px;
-  margin-bottom: 6px;
+  margin-bottom: 8px;
   cursor: pointer;
   text-align: left;
   transition: border-color .15s, background .15s;
@@ -808,9 +837,9 @@ select option { background: var(--block-bg); }
 .btn-overlay-next:disabled { opacity: .4; cursor: not-allowed; }
 
 /* ── Scrollbar ───────────────────────────────────────────── */
-.sidebar::-webkit-scrollbar       { width: 4px; }
-.sidebar::-webkit-scrollbar-track { background: transparent; }
-.sidebar::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+.sidebar-section:first-child::-webkit-scrollbar       { width: 4px; }
+.sidebar-section:first-child::-webkit-scrollbar-track { background: transparent; }
+.sidebar-section:first-child::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
 
 /* ── Menú de opciones (header) ─────────────────────────────── */
 .options-menu-wrap {
@@ -1240,8 +1269,9 @@ select option { background: var(--block-bg); }
 
 /* ── Responsive ──────────────────────────────────────────── */
 @media (max-width: 700px) {
-  html, body { overflow: auto; }
-  .main-layout { flex-direction: column; height: auto; }
-  .sidebar { width: 100%; border-right: none; border-bottom: 1px solid var(--border); }
-  .chart-panel { min-height: 400px; }
+  html, body { overflow: auto; height: auto; }
+  .main-layout { flex-direction: column; flex: none; }
+  .sidebar { width: 100%; overflow: visible; }
+  .sidebar-section:first-child { overflow: visible; flex: none; }
+  .chart-panel { min-height: 420px; }
 }
