@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=1.0.6" />
+  <link rel="stylesheet" href="style.css?v=1.0.7" />
 </head>
 
 <body>
@@ -175,32 +175,67 @@
 
     </aside>
 
-    <!-- ── Panel derecho — Vista 3D ───────────────────────── -->
+    <!-- ── Panel derecho — Vista 3D / Gráfica 2D ──────────── -->
     <div class="chart-panel" id="chartPanel">
       <div class="chart-panel-header">
-        <span class="chart-panel-title">Vista 3D del Túnel — Sección transversal extruida</span>
+        <span class="chart-panel-title" id="chartPanelTitle">Vista 3D del Túnel — Sección transversal extruida</span>
         <span class="chart-panel-meta hidden" id="chartMeta"></span>
+        <div class="chart-slide-dots" aria-label="Cambiar vista">
+          <button class="chart-slide-dot active" id="dotSlide3d" type="button" title="Vista 3D" aria-label="Vista 3D"></button>
+          <button class="chart-slide-dot" id="dotSlide2d" type="button" title="Gráfica Cobb-Douglas" aria-label="Gráfica Cobb-Douglas"></button>
+        </div>
       </div>
 
-      <div class="canvas-area" id="canvasArea">
-        <canvas id="tunnelCanvas"></canvas>
+      <div class="chart-viewport" id="chartViewport">
+        <div class="chart-track" id="chartTrack">
 
-        <div class="annotation hidden" id="ann-L">
-          <span class="ann-dot blue"></span>
-          <span class="ann-text">L = <span id="ann-L-val">—</span> m</span>
-        </div>
-        <div class="annotation hidden" id="ann-r">
-          <span class="ann-dot orange"></span>
-          <span class="ann-text">r = <span id="ann-r-val">—</span> m</span>
-        </div>
-        <div class="annotation hidden" id="ann-h">
-          <span class="ann-dot orange"></span>
-          <span class="ann-text">h = <span id="ann-h-val">—</span> m</span>
+          <!-- Slide 0: Vista 3D -->
+          <div class="chart-slide">
+            <div class="canvas-area" id="canvasArea">
+              <canvas id="tunnelCanvas"></canvas>
+
+              <div class="annotation hidden" id="ann-L">
+                <span class="ann-dot blue"></span>
+                <span class="ann-text">L = <span id="ann-L-val">—</span> m</span>
+              </div>
+              <div class="annotation hidden" id="ann-r">
+                <span class="ann-dot orange"></span>
+                <span class="ann-text">r = <span id="ann-r-val">—</span> m</span>
+              </div>
+              <div class="annotation hidden" id="ann-h">
+                <span class="ann-dot orange"></span>
+                <span class="ann-text">h = <span id="ann-h-val">—</span> m</span>
+              </div>
+
+              <div class="canvas-placeholder" id="canvasPlaceholder">
+                Ingresa los parámetros y haz clic en <strong>Calcular estimación</strong> para ver el modelo 3D.
+              </div>
+            </div>
+          </div>
+
+          <!-- Slide 1: Gráfica 2D Cobb-Douglas -->
+          <div class="chart-slide">
+            <div class="cobb-area" id="cobbArea">
+              <canvas id="cobbCanvas"></canvas>
+              <div class="cobb-tooltip hidden" id="cobbTooltip"></div>
+              <div class="canvas-placeholder" id="cobbPlaceholder">
+                Ingresa los parámetros y haz clic en <strong>Calcular estimación</strong> para ver la gráfica Cobb-Douglas.
+              </div>
+            </div>
+          </div>
+
         </div>
 
-        <div class="canvas-placeholder" id="canvasPlaceholder">
-          Ingresa los parámetros y haz clic en <strong>Calcular estimación</strong> para ver el modelo 3D.
-        </div>
+        <button class="slide-nav-btn slide-nav-prev hidden" id="btnSlidePrev" type="button" title="Volver a Vista 3D" aria-label="Volver a Vista 3D">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="15 18 9 12 15 6"></polyline>
+          </svg>
+        </button>
+        <button class="slide-nav-btn slide-nav-next" id="btnSlideNext" type="button" title="Ver gráfica Cobb-Douglas (Q vs trabajadores)" aria-label="Ver gráfica Cobb-Douglas">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="9 18 15 12 9 6"></polyline>
+          </svg>
+        </button>
       </div>
 
       <div class="canvas-controls hidden" id="canvasControls">
@@ -209,6 +244,17 @@
         <button class="ctrl-btn" id="ctrl-zoomIn" title="Acercar">＋</button>
         <button class="ctrl-btn" id="ctrl-zoomOut" title="Alejar">－</button>
         <button class="ctrl-btn" id="ctrl-reset" title="Restablecer vista">⌂</button>
+      </div>
+
+      <div class="cobb-footer hidden" id="cobbFooter">
+        <span class="cobb-legend-item">
+          <span class="cobb-swatch cobb-swatch-line"></span>
+          Curva <strong id="cobbFormulaText">Q(L) = A · L^α · K^β</strong>
+        </span>
+        <span class="cobb-legend-item">
+          <span class="cobb-swatch cobb-swatch-dot"></span>
+          Punto actual: <strong id="cobbPointText">—</strong>
+        </span>
       </div>
 
       <!-- ── OVERLAY: Selección de terreno ──────────────── -->
@@ -380,7 +426,7 @@
           </div>
           <div>
             <h2 class="modal-title" id="aboutModalTitle">Acerca del proyecto</h2>
-            <p class="modal-subtitle">TunnelCalc · Versión 1.0.6</p>
+            <p class="modal-subtitle">TunnelCalc · Versión 1.0.7</p>
           </div>
         </div>
         <button class="modal-close" id="btnAboutClose" type="button" aria-label="Cerrar">✕</button>
@@ -394,7 +440,7 @@
           </div>
           <div class="about-info-item">
             <span class="about-label">Versión</span>
-            <span class="about-value">1.0.6</span>
+            <span class="about-value">1.0.7</span>
           </div>
           <div class="about-info-item about-info-full">
             <span class="about-label">Institución</span>
@@ -817,7 +863,7 @@
     }
   }
   </script>
-  <script type="module" src="app.js?v=1.0.6"></script>
+  <script type="module" src="app.js?v=1.0.7"></script>
 </body>
 
 </html>
